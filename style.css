@@ -1,0 +1,687 @@
+/* ==========================================================================
+   AURA VISUALIZER - ULTIMATE CSS (PURE DESKTOP + SCALING FIX)
+   ========================================================================== */
+
+:root {
+  --bg-base: #0a0a0c;
+  --bg-panel: rgba(15, 15, 18, 0.75);
+  --text-main: #f0f0f0;
+  --text-sub: #888899;
+  --accent: #00e5ff;
+  --border: rgba(255, 255, 255, 0.1);
+  --font-main: "Inter", sans-serif;
+  --font-mono: "Space Mono", monospace;
+}
+
+[data-theme="cyber-neon"] {
+  --bg-base: #050014;
+  --bg-panel: rgba(10, 0, 25, 0.85);
+  --text-main: #e0ffff;
+  --text-sub: #0088cc;
+  --accent: #ff00ea;
+  --border: rgba(255, 0, 234, 0.35);
+}
+
+/* [data-theme="clean-white"] {
+  --bg-base: #f4f4f4;
+  --bg-panel: rgba(255, 255, 255, 0.670);
+  --text-main: #111111;
+  --text-sub: #666666;
+  --accent: #0055ff;
+  --border: rgba(0, 0, 0, 0.15);
+} */
+
+[data-theme="crimson-red"] {
+  --bg-base: #0d0000;
+  --bg-panel: rgba(20, 0, 0, 0.85);
+  --text-main: #ffe6e6;
+  --text-sub: #cc6666;
+  --accent: #ff0033;
+  --border: rgba(255, 0, 51, 0.3);
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  background-color: var(--bg-base);
+  color: var(--text-main);
+  font-family: var(--font-main);
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
+  user-select: none;
+}
+.hidden {
+  display: none !important;
+}
+
+/* Loader */
+.loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background-color: var(--bg-base);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition:
+    opacity 0.5s ease,
+    visibility 0.5s ease;
+}
+.loader-content {
+  text-align: center;
+}
+.loader-ring {
+  width: 50px;
+  height: 50px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  margin: 0 auto 20px auto;
+  animation: spin 1s cubic-bezier(0.6, 0.2, 0.4, 0.8) infinite;
+}
+@keyframes spin {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+.loader-brand {
+  font-size: 1.5rem;
+  letter-spacing: 5px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.loader-brand span {
+  color: var(--accent);
+  font-weight: 300;
+}
+.loader-status {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-sub);
+}
+
+/* Canvas */
+.canvas-workspace {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.visual-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+#layer-glow {
+  filter: blur(40px);
+  opacity: 0.5;
+  z-index: 2;
+  transform: scale(1.1);
+}
+#layer-core {
+  z-index: 3;
+}
+#layer-fx {
+  z-index: 4;
+}
+
+/* Now Playing */
+.now-playing {
+  position: absolute;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+  text-shadow: 0 5px 20px rgba(0, 0, 0, 0.8);
+}
+.np-status {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--accent);
+  letter-spacing: 4px;
+  display: block;
+  margin-bottom: 8px;
+  animation: pulseStatus 2s infinite;
+}
+#np-title {
+  font-size: 2.2rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--text-main);
+}
+@keyframes pulseStatus {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* Dropzone & UI Buttons */
+.center-hud {
+  position: absolute;
+  inset: 20px;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  border: 2px dashed transparent;
+  border-radius: 16px;
+  transition: all 0.3s ease;
+  pointer-events: none;
+}
+.center-hud.drag-active {
+  border-color: var(--accent);
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px);
+}
+.track-info {
+  pointer-events: auto;
+  padding: 30px;
+}
+.title-massive {
+  font-size: 4rem;
+  font-weight: 600;
+  letter-spacing: -1px;
+  margin-bottom: 10px;
+  text-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+}
+.subtitle-mono {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--accent);
+  margin-bottom: 30px;
+  letter-spacing: 1px;
+}
+
+/* URL Input Styles */
+.input-action-group {
+  margin-bottom: 20px;
+}
+.url-action-group {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 15px;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+.minimal-input {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  padding: 12px 15px;
+  border-radius: 8px;
+  width: 300px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.minimal-input:focus {
+  border-color: var(--accent);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--bg-base);
+  border: none;
+  padding: 12px 28px;
+  border-radius: 30px;
+  font-family: var(--font-main);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+.btn-primary.outline {
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+.btn-primary.outline:hover {
+  background: var(--accent);
+  color: var(--bg-base);
+}
+.icon-sm {
+  width: 18px;
+  height: 18px;
+}
+.icon-md {
+  width: 24px;
+  height: 24px;
+}
+
+/* Master Deck */
+.master-deck {
+  position: absolute;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 92%;
+  max-width: 1000px;
+  z-index: 20;
+  background: var(--bg-panel);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 25px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.deck-row {
+  display: flex;
+  align-items: center;
+}
+.timeline-row {
+  gap: 15px;
+  margin-bottom: 5px;
+}
+.time-stamp {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-sub);
+  width: 45px;
+  text-align: center;
+}
+
+/* Sliders */
+.slider-wrapper {
+  flex: 1;
+  position: relative;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.vol-wrapper {
+  flex: none;
+  width: 100px;
+}
+.slider-wrapper input[type="range"] {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  z-index: 5;
+  cursor: pointer;
+}
+.slider-track-bg {
+  position: absolute;
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+}
+.slider-track-fill {
+  position: absolute;
+  left: 0;
+  height: 4px;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 2px;
+  box-shadow: 0 0 10px var(--accent);
+  transition: width 0.05s linear;
+  pointer-events: none;
+}
+
+/* Deck Controls */
+.controls-row {
+  justify-content: space-between;
+}
+.control-block {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex: 1;
+}
+.center-block {
+  justify-content: center;
+}
+.right-block {
+  justify-content: flex-end;
+}
+.btn-play-circle { 
+    width: 48px; 
+    height: 48px; 
+    border-radius: 50%; 
+    border: none; 
+    
+    /* [KUNCI PERUBAHAN]: Menggunakan warna Accent tema */
+    background: var(--accent); 
+    color: var(--bg-base); 
+    
+    cursor: pointer; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    
+    /* Transisi diperhalus agar warna berubah memudar saat ganti tema */
+    transition: transform 0.2s, background-color 0.4s ease, box-shadow 0.2s; 
+}
+
+.btn-play-circle:hover:not(:disabled) { 
+    transform: scale(1.08); 
+    /* Tambahan efek bayangan agar tombol terasa hidup saat disentuh */
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5); 
+}
+
+.btn-play-circle:disabled { 
+    background: var(--border); 
+    color: var(--text-sub); 
+    cursor: not-allowed; 
+    box-shadow: none;
+}
+#icon-play-toggle {
+  transform: translateX(0);
+}
+.volume-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-sub);
+}
+.btn-icon {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-sub);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-icon:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.setting-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.setting-group label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-sub);
+  letter-spacing: 1px;
+}
+.minimal-select {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  font-family: var(--font-main);
+  font-size: 0.8rem;
+  padding: 6px 12px;
+  border-radius: 6px;
+  outline: none;
+  cursor: pointer;
+  min-width: 140px;
+  transition: border-color 0.2s;
+}
+.minimal-select:hover {
+  border-color: var(--accent);
+}
+.minimal-select option {
+  background: var(--bg-base);
+  color: var(--text-main);
+}
+
+/* Playlist Sidebar */
+.playlist-sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 320px;
+  z-index: 9000;
+  background: var(--bg-panel);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-left: 1px solid var(--border);
+  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.5);
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(0);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.playlist-sidebar.hidden {
+  transform: translateX(110%);
+  display: flex !important;
+}
+.playlist-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--border);
+}
+.playlist-header h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+.playlist-list {
+  flex: 1;
+  overflow-y: auto;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 5px;
+}
+.playlist-list::-webkit-scrollbar {
+  width: 6px;
+}
+.playlist-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.playlist-list::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+.queue-item {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid transparent;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.8rem;
+  color: var(--text-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.queue-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--border);
+  color: var(--text-main);
+}
+.queue-item.active {
+  background: rgba(var(--accent), 0.1);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: bold;
+}
+
+/* --- 11. MODAL SHORTCUTS (FIXED ANIMATION) --- */
+.modal-overlay { 
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6); 
+    backdrop-filter: blur(8px); z-index: 9999; 
+    display: flex; justify-content: center; align-items: center; 
+    
+    /* Biarkan tetap hidup, atur visibilitasnya saja */
+    opacity: 1; 
+    visibility: visible;
+    transition: opacity 0.4s ease, visibility 0.4s ease; 
+}
+
+/* Override class .hidden khusus untuk pembungkus modal agar animasinya tidak terbunuh */
+.modal-overlay.hidden {
+    display: flex !important; /* Tolak perintah mati dari global */
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none; /* Agar tidak menutupi klik meski transparan */
+}
+
+.modal-box { 
+    background: var(--bg-panel); border: 1px solid var(--border); 
+    width: 100%; max-width: 350px; border-radius: 16px; padding: 25px; 
+    box-shadow: 0 20px 40px rgba(0,0,0,0.8); 
+    
+    /* Titik pusat membesarnya dari tengah kotak itu sendiri */
+    transform-origin: center; 
+    
+    /* Posisi Normal: Berada persis di tengah layar (0,0) dengan ukuran penuh (scale 1) */
+    transform: translate(0, 0) scale(1); 
+    opacity: 1;
+    
+    /* Animasi memantul yang halus */
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease; 
+}
+
+.modal-overlay.hidden .modal-box { 
+    /* RAHASIA TATA LETAK: Saat ditutup, kotak digeser sejauh 18% ke kanan (18vw) 
+       dan 40% ke bawah (40vh) dari titik tengah, yang mana ini adalah 
+       posisi persis di mana tombol Shortcut Anda berada! */
+    transform: translate(18vw, 40vh) scale(0.05); 
+    opacity: 0; 
+}
+
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border); }
+.modal-header h3 { font-size: 1.1rem; font-weight: 600; color: var(--text-main); }
+.btn-close { background: transparent; border: none; color: var(--text-sub); font-size: 1.5rem; cursor: pointer; transition: color 0.2s; }
+.btn-close:hover { color: var(--accent); }
+.shortcut-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.shortcut-list li { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--text-sub); }
+kbd { background: var(--bg-base); border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px; font-family: var(--font-mono); color: var(--accent); font-size: 0.75rem; font-weight: bold; box-shadow: 0 2px 0 rgba(0,0,0,0.5); }
+.btn-close {
+  background: transparent;
+  border: none;
+  color: var(--text-sub);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.btn-close:hover {
+  color: #ff3366;
+}
+.shortcut-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.shortcut-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--text-sub);
+}
+kbd {
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: bold;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* ==========================================================================
+   13. DESKTOP SCALING FIX (Peredam Kejut untuk Skala Layar 125% - 150%)
+   ========================================================================== */
+
+/* Saat Windows diatur ke 125% */
+@media (max-width: 1366px), (max-height: 800px) {
+  .title-massive {
+    font-size: 3rem;
+  }
+  #np-title {
+    font-size: 1.8rem;
+  }
+  .master-deck {
+    width: 96%;
+    padding: 15px 20px;
+    bottom: 15px;
+    gap: 10px;
+  }
+  .controls-row {
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  .setting-group label {
+    font-size: 0.55rem;
+  }
+  .minimal-select {
+    min-width: 120px;
+    padding: 4px 8px;
+  }
+}
+
+/* Saat Windows diatur ke 150% */
+@media (max-width: 950px) {
+  .title-massive {
+    font-size: 2.2rem;
+    margin-top: 30px;
+  }
+  .subtitle-mono {
+    font-size: 0.8rem;
+  }
+  .control-block {
+    min-width: 100%;
+    justify-content: space-between;
+  }
+  .center-block {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0;
+  }
+  .master-deck {
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  .master-deck::-webkit-scrollbar {
+    display: none;
+  }
+}

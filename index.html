@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Visualizer - Ultimate Engine</title>
+    <link rel="stylesheet" href="customaudiovisualizer.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Space+Mono&display=swap" rel="stylesheet">
+</head>
+<body data-theme="dark-zen">
+
+    <div id="aura-loader" class="loader-overlay">
+        <div class="loader-content">
+            <div class="loader-ring"></div>
+            <h2 class="loader-brand">AURA<span>ENGINE</span></h2>
+            <p class="loader-status">Memuat modul DSP Audio...</p>
+        </div>
+    </div>
+
+    <main class="canvas-workspace">
+        <canvas id="layer-glow" class="visual-layer"></canvas>
+        <canvas id="layer-core" class="visual-layer"></canvas>
+        <canvas id="layer-fx" class="visual-layer"></canvas>
+    </main>
+
+    <div id="now-playing-hud" class="now-playing hidden">
+        <span id="np-status" class="np-status">NOW PLAYING</span>
+        <h2 id="np-title">Nama Lagu</h2>
+    </div>
+
+    <section class="center-hud" id="drop-zone">
+        <div class="track-info">
+            <h1 id="track-title" class="title-massive">Sistem Siap.</h1>
+            <p id="track-artist" class="subtitle-mono">Tarik & Lepaskan File Audio ATAU Paste Link MP3</p>
+            
+            <div class="input-action-group">
+                <button class="btn-primary" id="btn-browse">
+                    <svg viewBox="0 0 24 24" class="icon-sm"><path fill="currentColor" d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg>
+                    BROWSE LOCAL FILE
+                </button>
+                <input type="file" id="file-upload" accept="audio/*" multiple class="hidden">
+            </div>
+
+            <div class="url-action-group">
+                <input type="text" id="url-input" class="minimal-input" placeholder="https://contoh.com/lagu.mp3">
+                <button class="btn-primary outline" id="btn-load-url">LOAD LINK</button>
+            </div>
+        </div>
+    </section>
+
+    <footer class="master-deck">
+        <div class="deck-row timeline-row">
+            <span class="time-stamp" id="time-curr">00:00</span>
+            <div class="slider-wrapper">
+                <input type="range" id="seek-slider" min="0" max="100" value="0" step="0.1">
+                <div class="slider-track-bg"></div>
+                <div class="slider-track-fill" id="seek-fill"></div>
+            </div>
+            <span class="time-stamp" id="time-tot">00:00</span>
+        </div>
+
+        <div class="deck-row controls-row">
+            <div class="control-block left-block">
+                <button class="btn-play-circle" id="btn-play" disabled title="Play/Pause (Spasi)">
+                    <svg viewBox="0 0 24 24" id="icon-play-toggle" class="icon-md"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+                </button>
+<div class="volume-container">
+                    <svg id="btn-mute-icon" viewBox="0 0 24 24" class="icon-sm" title="Mute (M)" style="cursor: pointer;">
+                        <path id="path-mute-icon" fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+                    </svg>
+                    <div class="slider-wrapper vol-wrapper">
+                        <input type="range" id="vol-slider" min="0" max="1" step="0.01" value="0.8" title="Volume (↑ / ↓)">
+                        <div class="slider-track-bg"></div>
+                        <div class="slider-track-fill" id="vol-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-block center-block">
+                <div class="setting-group">
+                    <label>AUDIO EQ COMBO</label>
+                    <select id="eq-preset" class="minimal-select" title="Ganti EQ (1-5)">
+                        <option value="flat">Studio Flat (Normal)</option>
+                        <option value="atmos_custom">Spatial Atmos (Custom)</option>
+                        <option value="bass_punch">Deep Bass Punch</option>
+                        <option value="vocal_clarity">Vocal Clarity (Mids)</option>
+                        <option value="treble_sparkle">Treble Sparkle</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="control-block right-block">
+                <div class="setting-group">
+                    <label>RENDER ENGINE</label>
+                    <select id="render-engine" class="minimal-select" title="Ganti Visual (Q, W, E, R)">
+                        <option value="spectrum">Classic Spectrum</option>
+                        <option value="circular">Energy Ring</option>
+                        <option value="oscilloscope">Oscilloscope Wave</option>
+                        <option value="particles">Gravity Particles</option>
+                    </select>
+                </div>
+
+                <div class="setting-group">
+                    <label>THEME</label>
+                    <select id="theme-selector" class="minimal-select" title="Ganti Tema (T)">
+                        <option value="dark-zen">Dark Zen</option>
+                        <option value="cyber-neon">Cyber Neon</option>
+                        <!-- <option value="clean-white">Clean White</option> -->
+                        <option value="crimson-red">Crimson Red</option>
+                    </select>
+                </div>
+
+                <button class="btn-icon" id="btn-shortcuts" title="Keyboard Shortcuts (K)">
+                    <svg viewBox="0 0 24 24" class="icon-sm"><path fill="currentColor" d="M20 5H4c-1.1 0-1.99.9-1.99 2L2 17c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-2 0H4v-2h2v2zm0-3H4V8h2v2zm9 7H9v-2h6v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm2 3h-2v-2h2v2zm0-3h-2V8h2v2z"/></svg>
+                </button>
+
+                <button class="btn-icon" id="btn-playlist" title="Antrean Lagu (P)">
+                    <svg viewBox="0 0 24 24" class="icon-sm"><path fill="currentColor" d="M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z"/></svg>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <aside id="playlist-sidebar" class="playlist-sidebar hidden">
+        <div class="playlist-header">
+            <h3>🎵 Antrean Lagu</h3>
+            <button id="btn-close-playlist" class="btn-close">×</button>
+        </div>
+        <ul id="playlist-queue" class="playlist-list"></ul>
+        <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <button id="btn-add-queue" class="btn-primary" style="flex: 1; border-radius: 8px; justify-content: center;">+ File</button>
+            <button id="btn-clear-queue" class="btn-primary" style="flex: 1; border-radius: 8px; justify-content: center; background: #ff3366;">Kosongkan</button>
+        </div>
+    </aside>
+
+    <div id="shortcuts-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>⌨️ Keyboard Shortcuts</h3>
+                <button id="btn-close-modal" class="btn-close">×</button>
+            </div>
+            <ul class="shortcut-list">
+                <li><kbd>Spasi</kbd> Play / Pause</li>
+                <li><kbd>N</kbd> / <kbd>B</kbd> Next / Previous Track</li>
+                <li><kbd>→</kbd> / <kbd>←</kbd> Maju / Mundur 5 Detik</li>
+                <li><kbd>↑</kbd> / <kbd>↓</kbd> Volume Naik / Turun</li>
+                <li><kbd>M</kbd> Mute / Unmute</li>
+                <li><kbd>P</kbd> Buka / Tutup Playlist</li>
+                <li><kbd>1 - 5</kbd> Ganti EQ Combo</li>
+                <li><kbd>Q W E R</kbd> Ganti Render Visual</li>
+                <li><kbd>T</kbd> Ganti Tema UI</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
